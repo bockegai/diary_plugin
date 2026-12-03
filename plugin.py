@@ -343,7 +343,7 @@ class DiaryPlugin(MaiBotPlugin):
                 await self.ctx.send.text("已成功发布到 QQ 空间！", stream_id)
             else:
                 await self.ctx.send.text(
-                    "⚠️ QQ 空间发布失败,可能原因:\n1. Napcat 服务未启动\n2. 端口配置错误\n3. QQ 空间权限问题",
+                    f"⚠️ QQ 空间发布失败（{self.config.qzone_publishing.backend}）。请查看插件日志。",
                     stream_id,
                 )
         return True, result, True
