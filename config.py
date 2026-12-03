@@ -78,6 +78,12 @@ class QzonePublishingSection(PluginConfigBase):
 
     qzone_min_word_count: int = Field(default=150, ge=20, le=8000, description="最小字数,范围 20-8000")
     qzone_max_word_count: int = Field(default=350, ge=20, le=8000, description="最大字数,范围 20-8000,必须 ≥ 最小值")
+    backend: Literal["napcat", "snowluma"] = Field(
+        default="napcat", description="QQ 空间发布后端：NapCat 或 SnowLuma"
+    )
+    snowluma_host: str = Field(default="127.0.0.1", description="SnowLuma OneBot HTTP 主机，可填写容器服务名")
+    snowluma_port: int = Field(default=3000, ge=1, le=65535, description="SnowLuma OneBot HTTP 端口")
+    snowluma_token: str = Field(default="", description="SnowLuma OneBot HTTP 访问令牌")
     napcat_host: str = Field(default="127.0.0.1", description="Napcat 服务地址,Docker 环境可使用 'napcat'")
     napcat_port: str = Field(default="9998", description="Napcat 服务端口")
     napcat_token: str = Field(default="", description="Napcat 认证 Token,在 Napcat WebUI 网络配置中设置;为空则不使用 token")

@@ -231,12 +231,17 @@ class DiaryPipeline:
 
         cfg = self._config.qzone_publishing
         try:
-            success = await self._qzone_publisher.publish(
-                content,
-                napcat_host=cfg.napcat_host,
-                napcat_port=cfg.napcat_port,
-                napcat_token=cfg.napcat_token,
-            )
+            if cfg.backend == "snowluma":
+                success = await self._qzone_publisher.publish_via_snowluma(
+                    content, cfg.snowluma_host, cfg.snowluma_port, cfg.snowluma_token
+                )
+            else:
+                success = await self._qzone_publisher.publish(
+                    content,
+                    napcat_host=cfg.napcat_host,
+                    napcat_port=cfg.napcat_port,
+                    napcat_token=cfg.napcat_token,
+                )
         except Exception as exc:
             logger.error("发布异常: %s", exc, exc_info=True)
             success = False
@@ -251,7 +256,7 @@ class DiaryPipeline:
             else:
                 diary_data["is_published_qzone"] = False
                 diary_data["status"] = "报错:发说说失败"
-                diary_data["error_message"] = "原因:QQ 空间发布失败,可能是 cookie 过期或网络问题"
+                diary_data["error_message"] = "原因:QQ 空间发布失败，请检查所选后端和插件日志"
             await self._storage.save_diary(diary_data)
         return success
 

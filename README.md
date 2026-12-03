@@ -167,6 +167,30 @@ napcat_port = "9998"
 2. 将本插件的config.toml中的`napcat_host`值写为`napcat`
 3. 确保Docker网络配置正确，napcat容器能与MaiBot容器通信
 
+**SnowLuma 配置要求**：
+
+1. 在 SnowLuma WebUI 为用于发布的 QQ 账号启用 OneBot HTTP 服务。
+2. 在日记插件的「QQ 空间发布」中选择 `snowluma`，并设置下列字段。
+
+```toml
+[qzone_publishing]
+backend = "snowluma"
+snowluma_host = "127.0.0.1"
+snowluma_port = 3000
+snowluma_token = ""
+```
+
+- `backend`：发布后端，可选 `napcat` 或 `snowluma`。旧配置默认使用 `napcat`。
+- `snowluma_host`：OneBot HTTP 服务主机。原生同机部署填 `127.0.0.1`。
+- `snowluma_port`：OneBot HTTP 服务端口，填写 SnowLuma 实际配置的端口。
+- `snowluma_token`：OneBot HTTP 服务的访问令牌。如果服务未启用认证，留空。
+
+**Docker 用户特别说明**：
+
+1. 让 MaiBot 与 SnowLuma 加入同一个 Docker 网络。
+2. 将 `snowluma_host` 填为 SnowLuma 的容器服务名，将 `snowluma_port` 填为容器内的 OneBot HTTP 端口。
+3. 确认该 HTTP 服务监听容器内可达的地址，并填写对应访问令牌。
+
 **已知限制**：
 - 无
 

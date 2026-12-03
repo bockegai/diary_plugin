@@ -97,6 +97,29 @@ class QzonePublisher:
             logger.error("发布 QQ 空间失败: %s", exc, exc_info=True)
             return False
 
+    async def publish_via_snowluma(self, content: str, host: str, port: int, token: str) -> bool:
+        """通过 SnowLuma OneBot HTTP 发布，收到说说 ID 后才确认成功。"""
+        headers = {"Authorization": f"Bearer {token}"} if token else {}
+        url = httpx.URL(scheme="http", host=host.strip(), port=port, path="/send_qzone_msg")
+        try:
+            async with httpx.AsyncClient(timeout=30, trust_env=False) as client:
+                response = await client.post(url, headers=headers, json={"content": content, "ugc_right": 1})
+                response.raise_for_status()
+                result = response.json()
+        except httpx.HTTPStatusError as exc:
+            logger.error("SnowLuma 说说发布 HTTP 请求失败：%s", exc.response.status_code)
+            return False
+        except (httpx.RequestError, ValueError) as exc:
+            logger.error("SnowLuma 说说发布连接或响应异常：%s", type(exc).__name__)
+            return False
+
+        if isinstance(result, dict) and result.get("status") == "ok" and result.get("retcode") == 0:
+            data = result.get("data")
+            if isinstance(data, dict) and isinstance(data.get("tid"), str) and data["tid"].strip():
+                return True
+        logger.error("SnowLuma 未确认发布成功，OneBot 返回码：%s", result.get("retcode") if isinstance(result, dict) else None)
+        return False
+
     async def _renew_cookies(self, host: str, port: str, token: str) -> bool:
         """通过 Napcat 拉新 cookies 写到 cookie_file。失败则尝试加载旧文件。"""
         try:
